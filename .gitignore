@@ -1,0 +1,19 @@
+# Compiled Java
+*.class
+out/
+bin/
+build/
+
+# Built JARs (upload them to Canvas, not the repo)
+*.jar
+
+# IntelliJ / Eclipse / VS Code
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# macOS
+.DS_Store
