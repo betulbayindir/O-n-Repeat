@@ -15,9 +15,9 @@ Requires Java 11 or newer.
 
 ```
 javac -d out src/*.java
-cp data/songs.csv out/
-jar cfe O-n-Repeat.jar MainMenu -C out .
-java -jar O-n-Repeat.jar
+cp songs.csv out/
+jar cfe Group9.jar MainMenu -C out .
+java -jar Group9.jar
 ```
 
 Run the tests with `java -cp out TestDriver`.
