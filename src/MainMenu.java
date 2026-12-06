@@ -28,8 +28,13 @@ public class MainMenu extends JFrame {
         SongLibrary library = loadLibrary();
 
         screens.add(new LibraryMenu(library), "library");
-        screens.add(new PlaylistMenu(), "playlists");
-        screens.add(new PlaybackMenu(), "playback");
+        // Clicking Play on a playlist loads it into Now Playing and switches screens
+        PlaybackMenu playback = new PlaybackMenu(library);
+        screens.add(new PlaylistMenu(library, p -> {
+            playback.play(p);
+            showScreen("playback");
+        }), "playlists");
+        screens.add(playback, "playback");
 
         setLayout(new BorderLayout());
         add(buildSidebar(), BorderLayout.WEST);
@@ -62,7 +67,7 @@ public class MainMenu extends JFrame {
         addNav(side, "playback", "Now Playing");
 
         side.add(Box.createVerticalGlue());
-        JLabel version = Theme.label("Draft build", Theme.SMALL, new Color(0x7D828A));
+        JLabel version = Theme.label("Group 9 \u00B7 COP3530", Theme.SMALL, new Color(0x7D828A));
         version.setBorder(new EmptyBorder(0, 24, 20, 0));
         side.add(version);
         return side;
