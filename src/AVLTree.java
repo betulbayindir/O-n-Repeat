@@ -184,6 +184,25 @@ public class AVLTree<T> {
         }
     }
 
+    public T find(T data, Comparator<T> searchComparator) {
+    	Node current = root;
+
+    	while (current != null) {
+
+    		int result = searchComparator.compare(data, current.data);
+
+    		if (result == 0) {
+    			return current.data;
+    		} else if (result < 0) {
+    			current = current.left;
+    		} else {
+    			current = current.right;
+    		}
+    	}
+
+    	return null;
+    }
+
     // Remove an element
     public void remove(T data) {
         root = remove(root, data);

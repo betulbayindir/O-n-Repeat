@@ -6,7 +6,7 @@ import java.awt.*;
 
 // Library screen: view, search, add and remove songs.
 // Songs come from SongLibrary (SinglyLinkedList<Song> + AVLTree<Song>).
-// TODO: connect title search and MergeSort when they are ready.
+//Title search uses an AVL tree and sorting uses Merge Sort.
 public class LibraryMenu extends JPanel {
 
     private DefaultTableModel model = new DefaultTableModel(new String[]{"#", "Title", "Artist", "Genre"}, 0) {
@@ -61,11 +61,9 @@ public class LibraryMenu extends JPanel {
 
         JButton sortTitle = Theme.secondary("Sort by Title");
         JButton sortArtist = Theme.secondary("Sort by Artist");
-        // TODO: enable once MergeSort is connected
-        sortTitle.setEnabled(false);
-        sortArtist.setEnabled(false);
-        sortTitle.setToolTipText("Sorting will be available once MergeSort is connected");
-        sortArtist.setToolTipText("Sorting will be available once MergeSort is connected");
+        //enable sorting buttons
+        sortTitle.setEnabled(true);
+        sortArtist.setEnabled(true);
         JPanel sortRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         sortRow.setOpaque(false);
         sortRow.add(sortTitle);
@@ -96,6 +94,8 @@ public class LibraryMenu extends JPanel {
         searchField.addActionListener(e -> search()); // Enter key also searches
         addBtn.addActionListener(e -> addSong());
         removeBtn.addActionListener(e -> removeSong());
+        sortTitle.addActionListener(e -> sortSongsByTitle());
+        sortArtist.addActionListener(e -> sortSongsByArtist());
         table.getSelectionModel().addListSelectionListener(e -> removeBtn.setEnabled(table.getSelectedRow() != -1));
     }
 
@@ -153,23 +153,36 @@ public class LibraryMenu extends JPanel {
         count.setText(n + (n == 1 ? " song" : " songs"));
     }
 
-    private void search() {
-        String title = searchField.getText().trim();
-        if (!InputCheck.isValidTitle(title)) {
-            Theme.showStatus(status, "Enter a song title to search.", true);
-            return;
-        }
-        // TODO: replace this loop with the AVL tree title search (O(log n)) once it is ready
-        for (int i = 0; i < model.getRowCount(); i++) {
-            if (model.getValueAt(i, 1).toString().equalsIgnoreCase(title)) {
-                table.setRowSelectionInterval(i, i);
-                table.scrollRectToVisible(table.getCellRect(i, 0, true));
-                Theme.showStatus(status, "Found \"" + model.getValueAt(i, 1) + "\" by " + model.getValueAt(i, 2) + ".", false);
-                return;
-            }
-        }
-        table.clearSelection();
-        Theme.showStatus(status, "No song titled \"" + title + "\" in your library.", true);
+	private void search() {
+
+		String title = searchField.getText().trim();
+
+		if (!InputCheck.isValidTitle(title)) {
+			Theme.showStatus(status, "Enter a song title to search.", true);
+			return;
+		}
+
+		// search for the song using the AVL tree
+		Song foundSong = library.findSongByTitle(title);
+
+		if (foundSong != null) {
+
+			// find the song position in the table
+			int row = rowSongs.indexOf(foundSong);
+
+			if (row != -1) {
+				table.setRowSelectionInterval(row, row);
+				table.scrollRectToVisible(table.getCellRect(row, 0, true));
+			}
+
+			Theme.showStatus(status, "Found \"" + foundSong.getTitle() + "\" by " + foundSong.getArtist() + ".", false);
+
+			return;
+		}
+
+		table.clearSelection();
+
+		Theme.showStatus(status, "No song titled \"" + title + "\" in your library.", true);
     }
 
     private void addSong() {
@@ -209,5 +222,34 @@ public class LibraryMenu extends JPanel {
         renumber();
         updateCount();
         Theme.showStatus(status, "Removed \"" + title + "\".", false);
+    }
+    // sort songs by title using Merge Sort
+    private void sortSongsByTitle() {
+        Song[] sortedSongs = MergeSort.sortByTitle(
+                rowSongs.toArray(new Song[0]));
+        displaySortedSongs(sortedSongs, "title");
+    }
+
+    // sort songs by artist using Merge Sort
+    private void sortSongsByArtist() {
+        Song[] sortedSongs = MergeSort.sortByArtist(
+                rowSongs.toArray(new Song[0]));
+        displaySortedSongs(sortedSongs, "artist");
+    }
+
+    // Update the table with the sorted songs
+    private void displaySortedSongs(Song[] sortedSongs, String sortType) {
+        model.setRowCount(0);
+        rowSongs.clear();
+
+        for (Song song : sortedSongs) {
+            addRow(song);
+        }
+
+        renumber();
+        table.clearSelection();
+
+        Theme.showStatus(status,
+                "Songs sorted by " + sortType + ".", false);
     }
 }

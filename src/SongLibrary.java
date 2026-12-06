@@ -44,5 +44,15 @@ public class SongLibrary {
 
     public AVLTree<Song> getTitleTree() {
         return titleTree;
-    }
+	}
+
+    //search song by the title
+	public Song findSongByTitle(String title) {
+
+		Song searchSong = new Song(0, title, "", "", "", 0);
+
+		Comparator<Song> titleSearchComparator = (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle());
+
+		return titleTree.find(searchSong, titleSearchComparator);
+	}
 }
