@@ -1,3 +1,4 @@
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -14,7 +15,7 @@ public class PlaybackMenu extends JPanel {
 	private static final int DEFAULT_QUEUE = 10;
 	// NEW: simulated playback settings
 	private static final int TICK_MS = 250;          // timer fires 4 times a second
-	private static final int[] SPEEDS = {1, 10, 60}; // 10x and 60x make long songs demo-friendly
+	private static final int[] SPEEDS = {1, 2, 5, 10, 50}; // faster speeds make long songs demo-friendly
 
 	private Playlist playing;
 	private int repeatMode = 0; // 0 = off, 1 = all, 2 = one
@@ -132,7 +133,7 @@ public class PlaybackMenu extends JPanel {
 			repeatMode = (repeatMode + 1) % 3;
 			repeatBtn.setText(repeatNames[repeatMode]);
 		});
-		// NEW: Speed cycles 1x -> 10x -> 60x
+		// NEW: Speed cycles 1x -> 2x -> 5x -> 10x -> 50x
 		speedBtn.addActionListener(e -> {
 			speedIndex = (speedIndex + 1) % SPEEDS.length;
 			speedBtn.setText("Speed: " + SPEEDS[speedIndex] + "x");
@@ -262,7 +263,7 @@ public class PlaybackMenu extends JPanel {
 		}
 		songTitle.setText(shorten(current.getTitle(), 40));
 		songTitle.setToolTipText(current.getTitle());
-		songArtist.setText(shorten(current.getArtist(), 50) + "  ·  " + current.getFormattedDuration());
+		songArtist.setText(shorten(current.getArtist(), 50) + "  \u00B7  " + current.getFormattedDuration());
 		position.setText("Track " + (playing.getCurrentIndex() + 1) + " of " + playing.queueLength());
 		for (int i = 0; i < playing.queueLength(); i++) {
 			upNext.addElement("  " + (i + 1) + ".  " + playing.queueAt(i).getTitle());
